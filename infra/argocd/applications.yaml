@@ -1,9 +1,11 @@
 # Uma Application por pasta de infra/k8s.
 # Aplicar com: kubectl apply -f infra/argocd/applications.yaml
 #
-# Adoção do que já roda no cluster: começa SEM syncPolicy (sync manual) para ver a diferença
-# entre o Git e o cluster antes de deixar o Argo aplicar sozinho.
 # O QA acompanha a main: o merge de um PR é o deploy.
+# syncPolicy.automated:
+#   prune: true     → apagar um YAML do Git apaga o recurso no cluster
+#   selfHeal: true  → mudanças feitas à mão no cluster (kubectl edit/apply) são desfeitas
+# Este arquivo não é gerenciado pelo Argo: depois de mudar, aplicar de novo com kubectl.
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
@@ -17,6 +19,10 @@ spec:
     path: infra/k8s/plataforma
   destination:
     server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -31,6 +37,10 @@ spec:
     path: infra/k8s/keycloak
   destination:
     server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
 ---
 apiVersion: argoproj.io/v1alpha1
 kind: Application
@@ -45,3 +55,7 @@ spec:
     path: infra/k8s/oficina
   destination:
     server: https://kubernetes.default.svc
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true
