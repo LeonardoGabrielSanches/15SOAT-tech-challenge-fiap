@@ -1,0 +1,25 @@
+# Argo CD mínimo para o QA (1 nó com pouca CPU livre).
+# Instalação/atualização:
+#   helm upgrade --install argocd argo/argo-cd --version 10.20.12 \
+#     -n argocd --create-namespace -f infra/argocd/values.yaml
+# Interface (sem rota pública):
+#   kubectl port-forward -n argocd svc/argocd-server 8080:443  →  https://localhost:8080
+#   usuário admin; senha inicial:
+#   kubectl get secret -n argocd argocd-initial-admin-secret -o jsonpath='{.data.password}' | base64 -d
+
+# Login só com o usuário admin local: sem SSO, então o Dex não é necessário.
+dex:
+  enabled: false
+
+# Sem alertas por enquanto.
+notifications:
+  enabled: false
+
+# Sem ApplicationSet: as Applications são declaradas uma a uma em applications.yaml.
+applicationSet:
+  replicas: 0
+
+configs:
+  cm:
+    # O kustomization do keycloak lê o realm de keycloak/oficina-realm.json, fora da pasta dele.
+    kustomize.buildOptions: --load-restrictor LoadRestrictionsNone

@@ -1,0 +1,55 @@
+# Migrations do EF Core + carga de demonstração (ADR 0012), antes de atualizar a API.
+# No Argo CD roda como hook PreSync a cada sync: o Job anterior é apagado só quando o
+# próximo é criado (BeforeHookCreation), então o nome não precisa mudar a cada versão
+# e o último resultado continua visível em `kubectl get jobs -n oficina`.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: oficina-migrations
+  namespace: oficina
+  annotations:
+    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        azure.workload.identity/use: "true"
+    spec:
+      serviceAccountName: api-oficina
+      restartPolicy: Never
+      containers:
+        - name: migrations
+          image: oficina-api
+          command:
+            - /bin/sh
+            - -c
+            - ./efbundle --connection "$ConnectionStrings__Oficina" && dotnet Oficina.Api.dll carregar-demonstracao
+          env:
+            - name: DOTNET_BUNDLE_EXTRACT_BASE_DIR
+              value: /tmp
+          envFrom:
+            - configMapRef:
+                name: api-oficina-config
+            - secretRef:
+                name: api-oficina-secret
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              cpu: 500m
+              memory: 512Mi
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+      volumes:
+        - name: secrets-store
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: api-oficina-kv
