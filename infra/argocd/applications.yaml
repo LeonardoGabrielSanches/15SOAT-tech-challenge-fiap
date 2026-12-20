@@ -1,0 +1,47 @@
+# Uma Application por pasta de infra/k8s.
+# Aplicar com: kubectl apply -f infra/argocd/applications.yaml
+#
+# Adoção do que já roda no cluster: começa SEM syncPolicy (sync manual) para ver a diferença
+# entre o Git e o cluster antes de deixar o Argo aplicar sozinho.
+# O QA acompanha a main: o merge de um PR é o deploy.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: plataforma
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LeonardoGabrielSanches/15SOAT-tech-challenge-fiap.git
+    targetRevision: main
+    path: infra/k8s/plataforma
+  destination:
+    server: https://kubernetes.default.svc
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: keycloak
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LeonardoGabrielSanches/15SOAT-tech-challenge-fiap.git
+    targetRevision: main
+    path: infra/k8s/keycloak
+  destination:
+    server: https://kubernetes.default.svc
+---
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: oficina
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/LeonardoGabrielSanches/15SOAT-tech-challenge-fiap.git
+    targetRevision: main
+    path: infra/k8s/oficina
+  destination:
+    server: https://kubernetes.default.svc
