@@ -14,3 +14,4 @@ A API deixa de aplicar migrations e de executar a Carga de demonstração ao sub
 - Rodar a API contra um banco sem migrations falha nas requisições até o Job terminar; testes de integração aplicam as migrations antes de entregar o cliente HTTP.
 - A configuração `Demonstracao:Carregar` deixa de existir.
 - Uma nova migration só chega ao banco quando o Job roda de novo na implantação.
+- No Kubernetes, o Job é um hook `Sync` do Argo CD na onda 1, antes do Deployment da API (onda 2): roda a cada sync, e o Argo só atualiza a API se ele terminar com sucesso (ADR 0011).
