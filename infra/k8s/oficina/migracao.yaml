@@ -1,14 +1,20 @@
 # Migrations do EF Core + carga de demonstração (ADR 0012), antes de atualizar a API.
-# No Argo CD roda como hook PreSync a cada sync: o Job anterior é apagado só quando o
-# próximo é criado (BeforeHookCreation), então o nome não precisa mudar a cada versão
-# e o último resultado continua visível em `kubectl get jobs -n oficina`.
+# No Argo CD roda como hook Sync na onda 1, a cada sync:
+#   onda 0 (padrão): ConfigMap, SecretProviderClass, ServiceAccount, Services...
+#   onda 1: este Job (o Argo espera terminar com sucesso)
+#   onda 2: Deployment da API
+# Não usar PreSync: o ConfigMap gerado pelo Kustomize (nome com hash) só é criado na fase
+# Sync, e o Job ficaria esperando um ConfigMap que ainda não existe.
+# O Job anterior é apagado só quando o próximo é criado (BeforeHookCreation), então o nome
+# não precisa mudar a cada versão e o último resultado continua em `kubectl get jobs -n oficina`.
 apiVersion: batch/v1
 kind: Job
 metadata:
   name: oficina-migrations
   namespace: oficina
   annotations:
-    argocd.argoproj.io/hook: PreSync
+    argocd.argoproj.io/hook: Sync
+    argocd.argoproj.io/sync-wave: "1"
     argocd.argoproj.io/hook-delete-policy: BeforeHookCreation
 spec:
   backoffLimit: 1

@@ -3,6 +3,9 @@ kind: Deployment
 metadata:
   name: oficina-api-deployment
   namespace: oficina
+  annotations:
+    # Depois do Job de migration (onda 1). Ver migracao.yaml.
+    argocd.argoproj.io/sync-wave: "2"
   labels:
     app: api-oficina
     env: qa
