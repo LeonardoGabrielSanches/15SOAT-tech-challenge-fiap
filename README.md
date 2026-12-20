@@ -129,9 +129,9 @@ Os casos de uso ficam em `src/Oficina.Application`, um por arquivo, com o nome d
 - **Fora dos testes automatizados.** O envio SMTP do `NotificadorPorEmail`, por decisão explícita (a composição da mensagem é testada em `MensagemDeMudancaDeStatusTests`), e as interfaces web e iOS.
 - **Gate de cobertura.** O CI (`.github/workflows/ci.yml`) roda `scripts/cobertura.sh` e falha abaixo de 80% de linhas em Domain + Application. Os números da última execução estão em [Testes e cobertura](#testes-e-cobertura).
 
-### Infraestrutura na AWS
+### Infraestrutura na Azure
 
-O ambiente sobe num cluster EKS provisionado por Terraform e implantado pelo GitHub Actions a cada push na `main`, com RDS PostgreSQL, Keycloak, interface web, Mailpit, HPA e teste de carga k6. Um cron destrói tudo toda madrugada para poupar créditos. Recursos, passo a passo do bootstrap, custo e roteiro do vídeo estão em [`infra/README.md`](infra/README.md); as decisões, no [ADR 0011](docs/adr/0011-infraestrutura-na-aws-com-eks-sob-demanda.md).
+O ambiente de QA roda num cluster AKS provisionado por Terraform, com PostgreSQL Flexible Server, Key Vault, Keycloak, Mailpit e HTTPS do Let's Encrypt em <https://oficina-qa.eastus.cloudapp.azure.com> (API em `/api`, Keycloak em `/auth`). A implantação é GitOps: o Argo CD acompanha a `main` e aplica os manifestos Kustomize de `infra/k8s`, então o merge de um PR é o deploy. Nenhum segredo fica no repositório: o Terraform grava as senhas no Key Vault, e cada aplicação lê os seus por Workload Identity. Recursos, passo a passo para criar o ambiente do zero, endereços e custo estão em [`infra/README.md`](infra/README.md); as decisões, no [ADR 0011](docs/adr/0011-infraestrutura-na-azure-com-aks-e-gitops.md).
 
 ## Tecnologias
 
@@ -381,6 +381,7 @@ O relatório final consolidado está em [`docs/seguranca/relatorio-vulnerabilida
 ├── web/                         interface web (Next.js, BFF)
 ├── ios/                         app iOS do Mecânico (SwiftUI)
 ├── keycloak/oficina-realm.json  realm importado (papéis, usuários de demonstração, clients do Swagger, da interface web e do app iOS)
+├── infra/                       Azure: Terraform, manifestos Kustomize, Argo CD e teste de carga k6
 ├── scripts/cobertura.sh         testes + gate de cobertura
 ├── .github/workflows/           ci.yml e vulnerabilidades.yml
 ├── Dockerfile                   build multi-stage da API
