@@ -10,7 +10,6 @@ metadata:
     app: api-oficina
     env: qa
 spec:
-  replicas: 1
   selector:
     matchLabels:
       app: api-oficina
@@ -36,11 +35,11 @@ spec:
               readOnly: true
           resources:
             requests:
-              memory: "128Mi"
-              cpu: "100m"
-            limits:
               memory: "256Mi"
-              cpu: "500m"
+              cpu: "200m"
+            limits:
+              memory: "512Mi"
+              cpu: "1000m"
           livenessProbe:
             httpGet:
               path: /saude/viva

@@ -14,7 +14,7 @@ Com o compose no ar:
 
 Contra o cluster:
 
-    k6 run -e BASE_URL=http://<dns-do-load-balancer> infra/carga/carga.js
+    k6 run -e BASE_URL=https://oficina-qa.eastus.cloudapp.azure.com infra/carga/carga.js
 
 Variaveis: `BASE_URL`, `URL_TOKEN`, `USUARIO`, `SENHA`, `CLIENTE_OIDC`, `DURACAO_MINUTOS` (patamar de pico, padrao 4).
 
