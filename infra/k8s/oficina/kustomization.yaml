@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: oficina
+resources:
+  - namespace.yaml
+  - service-account.yaml
+  - secret-provider-class.yaml
+  - migracao.yaml
+  - api.yaml
+  - api-service.yaml
+  - rota.yaml
+  - mailpit.yaml
+configMapGenerator:
+  - name: api-oficina-config
+    literals:
+      - "Keycloak__Authority=http://keycloak.keycloak.svc.cluster.local/auth/realms/oficina"
+      - "Keycloak__UrlPublica=https://oficina-qa.eastus.cloudapp.azure.com/auth/realms/oficina"
+      - "Keycloak__Audience=oficina-api"
+      - "Keycloak__ExigirHttps=false"
+      - "Email__Host=mailpit"
+      - "Email__Porta=1025"
+      - "Email__Tls=None"
+      - "Email__Remetente=Oficina QA <nao-responda@oficina.local>"
+      - "Email__UrlDoPortal=https://oficina-qa.eastus.cloudapp.azure.com"
+images:
+  # Tag única da imagem da API, usada pelo Deployment e pelo Job de migration.
+  # O pipeline atualiza com: kustomize edit set image oficina-api=acroficinaqa.azurecr.io/oficina-api:<tag>
+  - name: oficina-api
+    newName: acroficinaqa.azurecr.io/oficina-api
+    newTag: "1.0.0"

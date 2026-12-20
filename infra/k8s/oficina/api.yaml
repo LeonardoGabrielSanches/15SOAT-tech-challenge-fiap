@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: oficina-api-deployment
+  namespace: oficina
+  labels:
+    app: api-oficina
+    env: qa
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: api-oficina
+  template:
+    metadata:
+      labels:
+        app: api-oficina
+    spec:
+      serviceAccountName: api-oficina
+      containers:
+        - name: api-oficina
+          image: oficina-api
+          ports:
+            - containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: api-oficina-config
+            - secretRef:
+                name: api-oficina-secret
+          volumeMounts:
+            - name: secrets-store
+              mountPath: /mnt/secrets-store
+              readOnly: true
+          resources:
+            requests:
+              memory: "128Mi"
+              cpu: "100m"
+            limits:
+              memory: "256Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /saude/viva
+              port: 8080
+            initialDelaySeconds: 30
+            periodSeconds: 10
+            timeoutSeconds: 5
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /saude
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+      volumes:
+      - name: secrets-store
+        csi:
+          driver: secrets-store.csi.k8s.io
+          readOnly: true
+          volumeAttributes:
+            secretProviderClass: api-oficina-kv
