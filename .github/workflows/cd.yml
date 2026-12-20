@@ -63,6 +63,10 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- infra/k8s/oficina/kustomization.yaml; then
+            echo "A tag $TAG já está na main: nada a promover."
+            exit 0
+          fi
           git checkout -B "$BRANCH_DEPLOY"
           git add infra/k8s/oficina/kustomization.yaml
           git commit -m "deploy: API $TAG"
