@@ -26,3 +26,11 @@ output "tenant_id" {
 output "keycloak_client_id" {
   value = azurerm_user_assigned_identity.keycloak.client_id
 }
+
+output "subscription_id" {
+  value = data.azurerm_client_config.current.subscription_id
+}
+
+output "github_actions_client_id" {
+  value = azurerm_user_assigned_identity.github_actions.client_id
+}

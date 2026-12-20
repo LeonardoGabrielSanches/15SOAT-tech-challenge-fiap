@@ -13,6 +13,15 @@ spec:
         - path:
             type: PathPrefix
             value: /api
+        - path:
+            type: PathPrefix
+            value: /swagger
+        - path:
+            type: PathPrefix
+            value: /openapi
+        - path:
+            type: PathPrefix
+            value: /saude
       backendRefs:
         - name: api-oficina-service
           port: 80
