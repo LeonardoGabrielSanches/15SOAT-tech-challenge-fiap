@@ -47,6 +47,7 @@ app.UseAuthorization();
 app.MapOpenApi();
 app.UseSwaggerUI(o =>
 {
+    o.DocumentTitle = "Oficina API";
     o.SwaggerEndpoint("/openapi/v1.json", "Oficina API v1");
     o.OAuthClientId(keycloak.ClienteSwagger);
     o.OAuthUsePkce();
