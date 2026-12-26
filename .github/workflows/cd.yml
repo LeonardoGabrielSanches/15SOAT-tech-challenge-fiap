@@ -1,0 +1,82 @@
+name: CD
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "tests/**"
+      - "Oficina.sln"
+      - "Dockerfile"
+      - "Directory.Build.props"
+      - "coverlet.runsettings"
+      - ".config/**"
+      - "scripts/cobertura.sh"
+
+concurrency:
+  group: cd
+  cancel-in-progress: false
+
+permissions:
+  id-token: write
+  contents: write
+  pull-requests: write
+
+env:
+  ACR: acroficinaqa
+  BRANCH_DEPLOY: deploy/api
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Build
+        run: dotnet build Oficina.sln --configuration Release
+      - name: Testes e gate de cobertura (Domain + Application >= 80%)
+        run: bash scripts/cobertura.sh
+      - name: Login na Azure (OIDC)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Login no ACR
+        run: az acr login --name "$ACR"
+      - name: Tag da imagem
+        run: echo "TAG=${GITHUB_SHA::7}" >> "$GITHUB_ENV"
+      - name: Build e push da imagem da API
+        run: |
+          IMAGEM="$ACR.azurecr.io/oficina-api:$TAG"
+          docker build -t "$IMAGEM" .
+          docker push "$IMAGEM"
+      - name: Trocar a tag no Kustomize
+        working-directory: infra/k8s/oficina
+        run: |
+          kustomize edit set image "oficina-api=$ACR.azurecr.io/oficina-api:$TAG"
+      - name: Abrir ou atualizar o PR de deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git diff --quiet -- infra/k8s/oficina/kustomization.yaml; then
+            echo "A tag $TAG já está na main: nada a promover."
+            exit 0
+          fi
+          git checkout -B "$BRANCH_DEPLOY"
+          git add infra/k8s/oficina/kustomization.yaml
+          git commit -m "deploy: API $TAG"
+          git push --force origin "$BRANCH_DEPLOY"
+          CORPO="Commit: ${{ github.server_url }}/${{ github.repository }}/commit/${{ github.sha }}
+          Execução: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
+          O merge deste PR é o deploy: o Argo CD roda o Job de migration e depois o rollout da API."
+          if [ -n "$(gh pr list --head "$BRANCH_DEPLOY" --state open --json number --jq '.[0].number')" ]; then
+            gh pr edit "$BRANCH_DEPLOY" --title "deploy: API $TAG" --body "$CORPO"
+          else
+            gh pr create --base main --head "$BRANCH_DEPLOY" --title "deploy: API $TAG" --body "$CORPO"
+          fi
