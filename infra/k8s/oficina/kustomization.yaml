@@ -28,4 +28,4 @@ configMapGenerator:
 images:
 - name: oficina-api
   newName: acroficinaqa.azurecr.io/oficina-api
-  newTag: "5896460"
+  newTag: 1f9c0f8
