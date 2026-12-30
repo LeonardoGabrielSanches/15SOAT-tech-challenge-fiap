@@ -13,7 +13,7 @@ resource "azurerm_key_vault" "main" {
 resource "azurerm_key_vault_secret" "pg_connection" {
   name         = "oficina-connection-string"
   key_vault_id = azurerm_key_vault.main.id
-  value        = "Host=${azurerm_postgresql_flexible_server.pg.fqdn};Port=5432;Database=${azurerm_postgresql_flexible_server_database.oficina.name};Username=${azurerm_postgresql_flexible_server.pg.administrator_login};Password=${random_password.pg_admin.result};SSL Mode=Require"
+  value        = "Host=${azurerm_postgresql_flexible_server.pg.fqdn};Port=5432;Database=${azurerm_postgresql_flexible_server_database.oficina.name};Username=${azurerm_postgresql_flexible_server.pg.administrator_login};Password=${random_password.pg_admin.result};SSL Mode=Require;Maximum Pool Size=5"
 
   depends_on = [azurerm_role_assignment.me_kv_officer]
 }

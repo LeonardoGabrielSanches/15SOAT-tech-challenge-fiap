@@ -216,7 +216,7 @@ terraform output github_actions_client_id tenant_id subscription_id
 
 ## HPA e teste de carga
 
-A API tem um HPA (`infra/k8s/oficina/hpa.yaml`) de 2 a 5 réplicas, só por CPU, com alvo de 70% do request (`200m`; limites de `1000m` e `512Mi`). A redução espera 60 segundos de estabilização; o aumento segue o padrão. O Deployment não declara `replicas`, para o Argo CD não brigar com o HPA. O segundo nó (`aks_node_count = 2`) dá espaço para 5 réplicas, um rollout e o Job de migration.
+A API tem um HPA (`infra/k8s/oficina/hpa.yaml`) de 2 a 5 réplicas, só por CPU, com alvo de 70% do request (`200m`; limites de `1000m` e `512Mi`). A redução espera 60 segundos de estabilização; o aumento segue o padrão. O Deployment não declara `replicas`, para o Argo CD não brigar com o HPA. O segundo nó (`aks_node_count = 2`) dá espaço para 5 réplicas, um rollout e o Job de migration. Cada réplica abre no máximo 5 conexões com o PostgreSQL (`Maximum Pool Size=5` na connection string): o `B1ms` aceita 50, das quais 15 são reservadas, e o Keycloak usa o mesmo servidor.
 
 O roteiro k6 está em [`carga/`](carga/README.md). Da sua máquina, contra o QA, com o HPA ao lado:
 
