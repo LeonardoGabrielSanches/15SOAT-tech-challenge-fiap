@@ -9,6 +9,7 @@ public sealed class TransformadorDeSeguranca(OpcoesDoKeycloak keycloak) : IOpenA
     public Task TransformAsync(OpenApiDocument documento, OpenApiDocumentTransformerContext contexto, CancellationToken cancellationToken)
     {
         var baseUrl = $"{keycloak.UrlPublica.TrimEnd('/')}/protocol/openid-connect";
+        documento.Servers = [new OpenApiServer { Url = "/" }];
         documento.Components ??= new OpenApiComponents();
         documento.Components.SecuritySchemes = new Dictionary<string, IOpenApiSecurityScheme>
         {
