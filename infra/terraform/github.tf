@@ -9,7 +9,7 @@ resource "azurerm_federated_identity_credential" "github_actions" {
   name                      = "github-main"
   user_assigned_identity_id = azurerm_user_assigned_identity.github_actions.id
   issuer                    = "https://token.actions.githubusercontent.com"
-  subject                   = "repo:LeonardoGabrielSanches/15SOAT-tech-challenge-fiap:ref:refs/heads/main"
+  subject                   = "repo:LeonardoGabrielSanches@51983317/15SOAT-tech-challenge-fiap@1423636056:ref:refs/heads/main"
   audience                  = ["api://AzureADTokenExchange"]
 }
 
